@@ -1,0 +1,30 @@
+# Datos: se ignora todo salvo los agregados de datos/publicos/.
+# Los crudos pesan 2.4 GB y parties.csv trae correos y teléfonos: nunca al repo.
+/datos/*
+!/datos/publicos/
+
+# Bases de DuckDB (se regeneran)
+*.duckdb
+*.duckdb.wal
+*.db
+/.last
+/.last.wal
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.ruff_cache/
+
+# Claves
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Configuración local y sistema
+.claude/
+CLAUDE.md
+.DS_Store
