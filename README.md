@@ -15,7 +15,7 @@ Análisis de las contrataciones del Estado peruano con datos abiertos, SQL (Duck
 
 ## Hallazgos
 
-Pendiente.
+Los hallazgos se irán colocando en la carpeta (hallazgos)[hallazgos/].
 
 ## Datos
 
