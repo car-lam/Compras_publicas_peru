@@ -85,9 +85,7 @@ def to_tabla(datos, moneda):
         else:
             tipo_cambio = float(dato["values"][0])
 
-        tabla.append(
-            {"fecha": fecha, "moneda": moneda, "soles_por_unidad": tipo_cambio}
-        )
+        tabla.append({"fecha": fecha, "moneda": moneda, "valor": tipo_cambio})
 
     return tabla
 
@@ -106,10 +104,37 @@ def obtener(codigo, inicio, fin, moneda):
         return datos
 
 
+def to_soles(pen_usd, usd_eur):
+    tabla = []
+    dolar = {}
+
+    for fila in pen_usd:
+        dolar[fila["fecha"]] = fila["valor"]
+        tabla.append({
+                         "fecha": fila["fecha"],
+                         "moneda": "USD",
+                         "soles_por_unidad": fila["valor"]
+                     })
+
+    for fila in usd_eur:
+        if fila["fecha"] in dolar:
+            tabla.append(
+                {
+                    "fecha": fila["fecha"],
+                    "moneda": "EUR",
+                    "soles_por_unidad": fila["valor"] * dolar[fila["fecha"]],
+                }
+            )
+    return tabla
+
+
 def main():
-    output = obtener("PD04640PD", "2023-12-14", "2026-09-30", "USD")
-    print(output[0], output[-1])
-    print(len(output))
+    pen_usd = obtener("PD04640PD", "2023-12-26", "2026-09-30", "PEN/USD")
+    usd_eur = obtener("PD04699XD", "2023-12-26", "2026-09-30", "USD/EUR")
+
+    tabla = to_soles(pen_usd, usd_eur)
+    
+    print(tabla[-1])
 
 
 if __name__ == "__main__":
