@@ -2,6 +2,7 @@ import requests
 import json
 from pathlib import Path
 from time import sleep
+import csv
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -127,12 +128,23 @@ def to_soles(pen_usd, usd_eur):
             )
     return tabla
 
+def write_to_csv(datos):
+    carpeta = Path(RAIZ) / "datos" / "limpios"
+    carpeta.mkdir(parents=True, exist_ok=True)
+
+    archivo = carpeta / "tipo_cambio.csv"
+
+    with archivo.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["fecha", "moneda", "soles_por_unidad"])
+        w.writeheader()
+        w.writerows(datos)
 
 def main():
     pen_usd = obtener("PD04640PD", "2023-12-26", "2026-09-30", "PEN/USD")
     usd_eur = obtener("PD04699XD", "2023-12-26", "2026-09-30", "USD/EUR")
 
     tabla = to_soles(pen_usd, usd_eur)
+    write_to_csv(tabla)
     
     print(tabla[-1])
 
