@@ -1,30 +1,50 @@
 import requests
-from pathlib import Path
 import json
+from pathlib import Path
+from time import sleep
 
 RAIZ = Path(__file__).resolve().parent.parent
 
-def tipo_cambio (codigo, fecha_inicio, fecha_fin):
-    r = requests.get(
-        "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/" +
-            codigo +
-            "/json/" +
-            fecha_inicio +
-            "/" +
-            fecha_fin,
-        timeout=5)
 
-    r.raise_for_status()
+def tipo_cambio(codigo, fecha_inicio, fecha_fin):
+    for i in range(5):
+        print("Intento " + str(i))
+        try:
+            r = requests.get(
+                "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/"
+                + codigo
+                + "/json/"
+                + fecha_inicio
+                + "/"
+                + fecha_fin,
+                timeout=5,
+            )
+
+            r.raise_for_status()
+
+            break
+
+        except (requests.ConnectionError, requests.Timeout):
+            if i == 4:
+                raise requests.ConnectionError("No se pudo establecer la conexión")
+            else:
+                print("Esperar " + str(2**i) + "s")
+                sleep(2**i)
+                continue
+
     try:
         datos = r.json()["periods"]
     except ValueError as e:
-        raise ValueError(f"No se encontró una serie para los datos solicitados: {r}") from e
+        raise ValueError(
+            f"No se encontró una serie para los datos solicitados: {r}"
+        ) from e
     return datos
 
-def to_tabla (datos, moneda):
+
+def to_tabla(datos, moneda):
     tabla = []
     for dato in datos:
-        partes = dato["name"].split('.')
+        partes = dato["name"].split(".")
 
         anio = "20" + partes[2]
 
@@ -55,7 +75,7 @@ def to_tabla (datos, moneda):
                 mes = "12"
             case _:
                 raise ValueError(f"Mes desconocido: {partes[1]}")
-        
+
         dia = partes[0]
 
         fecha = anio + "-" + mes + "-" + dia
@@ -65,17 +85,16 @@ def to_tabla (datos, moneda):
         else:
             tipo_cambio = float(dato["values"][0])
 
-        tabla.append({
-                         "fecha": fecha,
-                         "moneda": moneda,
-                         "soles_por_unidad": tipo_cambio
-                     })
+        tabla.append(
+            {"fecha": fecha, "moneda": moneda, "soles_por_unidad": tipo_cambio}
+        )
 
     return tabla
 
+
 def obtener(codigo, inicio, fin, moneda):
     carpeta = RAIZ / "datos" / "api"
-    carpeta.mkdir(parents=True, exist_ok=True)    
+    carpeta.mkdir(parents=True, exist_ok=True)
 
     archivo = carpeta / f"{codigo}_{inicio}_{fin}"
 
@@ -85,15 +104,13 @@ def obtener(codigo, inicio, fin, moneda):
         datos = to_tabla(tipo_cambio(codigo, inicio, fin), moneda)
         archivo.write_text(json.dumps(datos), encoding="utf-8")
         return datos
-        
+
 
 def main():
-    output = obtener("PD04640PD", "2023-12-26", "2026-09-30", "USD")
+    output = obtener("PD04640PD", "2023-12-14", "2026-09-30", "USD")
     print(output[0], output[-1])
     print(len(output))
-    
+
 
 if __name__ == "__main__":
     main()
-
-
