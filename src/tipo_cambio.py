@@ -1,4 +1,8 @@
 import requests
+from pathlib import Path
+import json
+
+RAIZ = Path(__file__).resolve().parent.parent
 
 def tipo_cambio (codigo, fecha_inicio, fecha_fin):
     r = requests.get(
@@ -69,11 +73,24 @@ def to_tabla (datos, moneda):
 
     return tabla
 
+def obtener(codigo, inicio, fin, moneda):
+    carpeta = RAIZ / "datos" / "api"
+    carpeta.mkdir(parents=True, exist_ok=True)    
+
+    archivo = carpeta / f"{codigo}_{inicio}_{fin}"
+
+    if archivo.exists():
+        return json.loads(archivo.read_text(encoding="utf-8"))
+    else:
+        datos = to_tabla(tipo_cambio(codigo, inicio, fin), moneda)
+        archivo.write_text(json.dumps(datos), encoding="utf-8")
+        return datos
+        
 
 def main():
-    output = tipo_cambio("PD04640PD", "2024-12-02", "2024-12-04")
-    print(output)
-    print(to_tabla(output, "USD"))
+    output = obtener("PD04640PD", "2023-12-26", "2026-09-30", "USD")
+    print(output[0], output[-1])
+    print(len(output))
     
 
 if __name__ == "__main__":
