@@ -2,8 +2,6 @@
 
 Análisis de las contrataciones del Estado peruano con datos abiertos, SQL (DuckDB) y Python.
 
-> En construcción: por ahora está la exploración inicial en SQL.
-
 ## Pregunta
 
 **¿Qué cambió en las compras del Estado con la Ley 32069, vigente desde el 22/04/2025?**
@@ -31,8 +29,6 @@ Fuente: OECE, Portal de Contrataciones Abiertas, vía [OCP Data Registry](https:
 | `contracts` | un contrato |
 | `parties` | una organización y su rol en un proceso |
 
-Los datos originales no están en el repositorio: son pesados y `parties` incluye correos y teléfonos. Aquí solo se publican resultados agregados.
-
 ## Cómo reproducirlo
 
 Requiere [uv](https://docs.astral.sh/uv/) y el [cliente de DuckDB](https://duckdb.org/docs/installation/).
@@ -55,7 +51,6 @@ El script descarga la versión vigente en la fuente, por lo que las cifras puede
 
 - El año del archivo no es el de la convocatoria: hay que filtrar por `tender_datePublished`.
 - Los procesos recientes pueden estar incompletos, porque aún no se adjudican.
-- `tender_tenderers` podría contener participantes registrados y no ofertas presentadas; está por confirmar.
 - Un monto de 0 no significa que la compra sea gratuita.
 - Comparar antes y después de la ley no prueba que la ley causó el cambio.
 - Un indicador atípico es una pregunta, no una acusación.
